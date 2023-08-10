@@ -940,6 +940,121 @@ public interface UserRepository extends JpaRepository<User,Long> {
 </details>
 
 
+<details open>
+<summary>RefreshTokenEntity.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.model.token;
+
+import com.macro.hjstore.model.user.User;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import javax.persistence.*;
+import java.time.LocalDateTime;
+
+@Getter
+@Entity
+@Table(name = "token_tb")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class RefreshTokenEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @JoinColumn(name = "user_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private User user;
+
+    @Column(nullable = false, unique = true)
+    private String uuid;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TokenStatus status;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate(){
+        this.createdAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate(){
+        this.updatedAt = LocalDateTime.now();
+    }
+
+
+    public RefreshTokenEntity(User user, String uuid, TokenStatus status) {
+        this.user = user;
+        this.uuid = uuid;
+        this.status = status;
+    }
+
+    public void setStatus(TokenStatus expired){
+        this.status = expired;
+    }
+}
+
+```
+</details>
+
+
+<details open>
+<summary>TokenJPQLRepository.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.model.token;
+
+import com.macro.hjstore.model.user.User;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+import javax.persistence.EntityManager;
+import javax.persistence.TypedQuery;
+import java.util.Optional;
+
+@RequiredArgsConstructor
+@Repository
+public class TokenJPQLRepository {
+    private final EntityManager em;
+
+    public Optional<User> findByUuid(String uuid) {
+        TypedQuery<User> query = em.createQuery("SELECT t.user FROM RefreshTokenEntity t WHERE t.uuid = :uuid", User.class);
+        query.setParameter("uuid", uuid);
+        return query.getResultStream().findFirst();
+    }
+}
+
+
+```
+</details>
+
+
+<details open>
+<summary>TokenStatus.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.model.token;
+
+public enum TokenStatus {
+    VALID,EXPIRED,REVOKED
+}
+
+```
+</details>
+
 
 
 <details open>
