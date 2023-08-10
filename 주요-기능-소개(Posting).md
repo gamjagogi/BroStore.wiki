@@ -1207,3 +1207,15 @@ export default DeliveryPosting;
 
 ***
 ### 📷View
+
+<details close>
+<summary>Image</summary>
+
+<br>
+
+![2023-08-10 23 33 32](https://github.com/gamjagogi/hjStore/assets/110292164/e5c7871e-604b-437e-a4e8-04229272eef5)
+
+![2023-08-10 23 32 15](https://github.com/gamjagogi/hjStore/assets/110292164/b3ec861b-8320-40d2-8a29-1cbf539103bb)
+
+
+</details>
