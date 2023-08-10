@@ -1467,6 +1467,10 @@ export default JoinPage;
 
 ![image](https://github.com/gamjagogi/hjStore/assets/110292164/7b64ed34-71e9-425b-ae26-b1a9e2c32359)
 
+![2023-08-10 22 46 47](https://github.com/gamjagogi/hjStore/assets/110292164/411c12b8-7750-44ac-8cfb-3e373a67b031)
+
+![2023-08-10 22 49 41](https://github.com/gamjagogi/hjStore/assets/110292164/764704c5-a345-4777-a55b-be6c9e12f486)
+
 </details>
 
 
