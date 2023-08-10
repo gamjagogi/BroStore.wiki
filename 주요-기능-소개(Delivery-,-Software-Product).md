@@ -1025,6 +1025,7 @@ public class DeliveryJPQLRepository {
 <br>
 
 ```js
+
 import React, { lazy, useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTh, faBars, faPencilSquare } from "@fortawesome/free-solid-svg-icons";
