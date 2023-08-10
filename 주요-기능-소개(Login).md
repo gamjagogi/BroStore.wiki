@@ -264,7 +264,7 @@ public class UserController {
 </details>
 
 
-<details open>
+<details close>
 <summary>UserService.java</summary>
 
 <br>
@@ -483,7 +483,7 @@ public class UserService {
 ```
 </details>
 
-<details open>
+<details close>
 <summary>UserRequest.java</summary>
 
 <br>
@@ -586,7 +586,7 @@ public class UserRequest {
 </details>
 
 
-<details open>
+<details close>
 <summary>UserResponse.java</summary>
 
 <br>
@@ -654,7 +654,7 @@ public class UserResponse {
 </details>
 
 
-<details open>
+<details close>
 <summary>KakaoToken.java</summary>
 
 <br>
@@ -680,7 +680,7 @@ public class KakaoToken {
 </details>
 
 
-<details open>
+<details close>
 <summary>OAuthProfile.java</summary>
 
 <br>
@@ -718,7 +718,7 @@ public class OAuthProfile {
 </details>
 
 
-<details open>
+<details close>
 <summary>ResponseDTO</summary>
 
 <br>
@@ -762,7 +762,7 @@ public class ResponseDTO<T> {
 </details>
 
 
-<details open>
+<details close>
 <summary>User.java</summary>
 
 <br>
@@ -911,7 +911,7 @@ public class User {
 </details>
 
 
-<details open>
+<details close>
 <summary>UserRepository.java</summary>
 
 <br>
@@ -940,7 +940,7 @@ public interface UserRepository extends JpaRepository<User,Long> {
 </details>
 
 
-<details open>
+<details close>
 <summary>RefreshTokenEntity.java</summary>
 
 <br>
@@ -1007,7 +1007,7 @@ public class RefreshTokenEntity {
 </details>
 
 
-<details open>
+<details close>
 <summary>TokenJPQLRepository.java</summary>
 
 <br>
@@ -1040,7 +1040,7 @@ public class TokenJPQLRepository {
 </details>
 
 
-<details open>
+<details close>
 <summary>TokenStatus.java</summary>
 
 <br>
@@ -1060,7 +1060,7 @@ public enum TokenStatus {
 ***
 
 
-<details open>
+<details close>
 <summary>LoginPage.js</summary>
 
 <br>
@@ -1218,7 +1218,7 @@ export default LoginPage;
 </details>
 
 
-<details open>
+<details close>
 <summary>KakaoLogin.jsx</summary>
 
 <br>
