@@ -1217,5 +1217,6 @@ export default DeliveryPosting;
 
 ![2023-08-10 23 32 15](https://github.com/gamjagogi/hjStore/assets/110292164/b3ec861b-8320-40d2-8a29-1cbf539103bb)
 
+![2023-08-11 00 08 24](https://github.com/gamjagogi/hjStore/assets/110292164/41e9d08c-52e7-44c6-a76d-18b08aae6946)
 
 </details>
