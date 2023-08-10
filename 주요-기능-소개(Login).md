@@ -653,6 +653,7 @@ public class UserResponse {
 ```
 </details>
 
+
 <details open>
 <summary>KakaoToken.java</summary>
 
@@ -677,6 +678,7 @@ public class KakaoToken {
 
 ```
 </details>
+
 
 <details open>
 <summary>OAuthProfile.java</summary>
@@ -709,8 +711,10 @@ public class OAuthProfile {
         private String email;
     }
 }
+
 ```
 </details>
+
 
 <details open>
 <summary>ResponseDTO</summary>
@@ -754,6 +758,7 @@ public class ResponseDTO<T> {
 
 ```
 </details>
+
 
 <details open>
 <summary>User.java</summary>
@@ -902,6 +907,7 @@ public class User {
 
 ```
 </details>
+
 
 <details open>
 <summary>UserRepository.java</summary>
