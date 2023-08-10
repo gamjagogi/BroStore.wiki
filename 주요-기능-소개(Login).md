@@ -1314,7 +1314,7 @@ export default KakaoLogin;
 <br>
 
 <p>
-<img src="https://image-gamja.s3.ap-northeast-2.amazonaws.com/2023-08-10+20+49+24.png" alt="로그인 화면>
+![](https://image-gamja.s3.ap-northeast-2.amazonaws.com/2023-08-10+20+49+24.png)
 </p>
 
 </details>
