@@ -13,6 +13,14 @@
  서버 토큰,카카오 토큰을 전달 받는다.
 
 
+### ✔️회원가입
+- 회원가입 필수 요소, 아이디,비밀번호, 이름(또는 닉네임),생년월일
+- 아이디(이메일 형식으로 제한) 작성시, Dom화면에서 이메일 형식으로 제한.
+- 패스워드는 Dom화면에서 두번 작성해서 일치하는지 확인.
+- 완료 버튼 시, db조회 후, 아이디 중복 획인.
+- 계정 생성 시, uuid를 통해, coustomerKey 생성, 차후 주문 시, customerKey 첨부
+
+
 ### 💻 code
 
 <details close>
@@ -1314,6 +1322,8 @@ export default KakaoLogin;
 <br>
 
 ![2023-08-10 20 49 24](https://github.com/gamjagogi/hjStore/assets/110292164/0428ebc4-0200-400d-b4f1-30669b2876f8)
+
+![image](https://github.com/gamjagogi/hjStore/assets/110292164/7b64ed34-71e9-425b-ae26-b1a9e2c32359)
 
 </details>
 
