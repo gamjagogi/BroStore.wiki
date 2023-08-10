@@ -1003,6 +1003,7 @@ export default CartProduct;
 
 <br>
 
+![2023-08-11 01 56 54](https://github.com/gamjagogi/hjStore/assets/110292164/3cb3a0a5-b3c4-4d1b-8f56-4a8920e05341)
 
 
 </details>
