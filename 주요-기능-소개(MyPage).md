@@ -1,7 +1,7 @@
 # 📌MyPage
 
 ### ✔️마이 페이지
-- 이름(닉네임), 전화번호, 주소 수정
+- 이름(닉네임), 생년월일, 전화번호, 주소 수정
 - CRUD 요청시, 시큐리티 인증 절차 거침 
 
 ### 💻 code
@@ -689,6 +689,8 @@ export default MyPage;
 <summary>Image</summary>
 
 <br>
+
+![2023-08-10 22 45 27](https://github.com/gamjagogi/hjStore/assets/110292164/2b52f190-3d3e-43d4-9176-a3fd44c5bcbd)
 
 </details>
 
