@@ -1408,10 +1408,12 @@ export default DeliveryDetail;
 ### 📷View
 
 <details close>
-<summary></summary>
+<summary>Image</summary>
 
 <br>
 
+![2023-08-10 23 26 33](https://github.com/gamjagogi/hjStore/assets/110292164/ca79a6b9-0cf1-4c8f-91a9-e1978c862fb3)
 
+![2023-08-10 23 33 32](https://github.com/gamjagogi/hjStore/assets/110292164/5fa510b7-7c11-445e-a68f-4159b8309e73)
 
 </details>
