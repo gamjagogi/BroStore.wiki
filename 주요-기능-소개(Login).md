@@ -11,6 +11,7 @@
 
 <details open>
 <summary>UserController.java</summary>
+
 <br>
 
 ````java
@@ -253,12 +254,5 @@ public class UserController {
     }
 
 }
-```
-</details>
 
-
-<hr/>
-### ✔️카카오 로그인
-- 카카오 로그인시, 발급되는 인가코드로, 서버 사이드에서, 카카오 access,refresh 토큰을 요청을 통해 받아서, 클라이언트 사이드에서,
- 서버 토큰,카카오 토큰을 전달 받는다.
 
