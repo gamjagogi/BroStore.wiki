@@ -1306,5 +1306,6 @@ export default KakaoLogin;
 
 
 
-
+### 📷View
+![image](https://github.com/gamjagogi/hjStore/assets/110292164/89f5e2f1-3fc1-42d0-891f-f5ffe890edef)
 
