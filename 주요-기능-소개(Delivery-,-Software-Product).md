@@ -2,9 +2,504 @@
 
 ### ✔️배송 상품 페이지
 - 카테고리 항목(All, Electronics, Clothes, Toy)별 글 정렬(default All)
-- 글 작성은 판매자권한(ROLE_MANAGER) User만 사용 가능. 그 외에는, 클라이언트 단과, 서버 단에서 사용못하게 시큐리티 및 권한 확인 로직 사용.
+- 글 작성은 판매자 권한(ROLE_MANAGER) User만 사용 가능. 그 외에는, 클라이언트 단과, 서버 단에서 사용못하게 시큐리티 및 권한 확인 로직 사용.
+
+### ✔️소프트웨어 상품 페이지
+- 카테고리 항목(All, Web Crawlung, Macro, Monitoring)별 글 정렬(default All)
+- 글 작성은 판매자 권한(ROLE_MANAGER) User만 사용 가능. 그 외에는, 클라이언트 단과, 서버 단에서 사용못하게 시큐리티 및 권한 확인 로직 사용.
+- 해당 카테고리는 로그인 후 접근 가능하게, 시큐리티 및 권한 설정됨.
 
 ### 💻 code
+
+<details close>
+<summary>SoftwareShopController.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.controller;
+
+import com.macro.hjstore.core.auth.session.MyUserDetails;
+import com.macro.hjstore.core.exception.Exception400;
+import com.macro.hjstore.dto.ResponseDTO;
+import com.macro.hjstore.dto.board.BoardResponse;
+import com.macro.hjstore.dto.shop.DeliveryRequestDTO;
+import com.macro.hjstore.dto.shop.DeliveryResponseDTO;
+import com.macro.hjstore.dto.shop.SoftwareRequestDTO;
+import com.macro.hjstore.dto.shop.SoftwareResponseDTO;
+import com.macro.hjstore.model.board.Board;
+import com.macro.hjstore.model.deliveryProduct.Delivery;
+import com.macro.hjstore.model.softwareProduct.Software;
+import com.macro.hjstore.model.user.User;
+import com.macro.hjstore.service.SoftwareService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.Errors;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
+
+@RequiredArgsConstructor
+@RestController
+public class SoftwareShopController {
+
+    private final SoftwareService softwareService;
+
+    @GetMapping("/auth/software")
+    public ResponseEntity<?> listAll(){
+        List<SoftwareResponseDTO>boardList = softwareService.게시글목록보기();
+        System.out.println(boardList);
+        ResponseDTO<?> responseDTO = new ResponseDTO<>(boardList);
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+
+    @GetMapping("/auth/software/crawling")
+    public ResponseEntity< ? > crawlingList() {
+        String category = "Web Crawling";
+        List<SoftwareResponseDTO>crawlingList = softwareService.category목록보기(category);
+        System.out.println(crawlingList);
+        ResponseDTO<?> responseDTO = new ResponseDTO<>(crawlingList);
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+    @GetMapping("/auth/software/macro")
+    public ResponseEntity< ? > macroList() {
+        String category = "Macro";
+        List<SoftwareResponseDTO>crawlingList = softwareService.category목록보기(category);
+        System.out.println(crawlingList);
+        ResponseDTO<?> responseDTO = new ResponseDTO<>(crawlingList);
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+    @GetMapping("/auth/software/monitoring")
+    public ResponseEntity< ? > monitoringList() {
+        String category = "Monitoring";
+        List<SoftwareResponseDTO>crawlingList = softwareService.category목록보기(category);
+        System.out.println(crawlingList);
+        ResponseDTO<?> responseDTO = new ResponseDTO<>(crawlingList);
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+
+
+    @GetMapping("/auth/software/{id}")
+    public ResponseEntity<?> detail(@PathVariable("id") Long id){
+        SoftwareResponseDTO.Detail detailDTO = softwareService.게시글상세보기(id);
+        ResponseDTO responseDTO = new ResponseDTO(detailDTO);
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+    @PostMapping("/manager/software/save/{id}")
+    public ResponseEntity<?> save(@PathVariable("id")Long id,@RequestBody @Valid SoftwareRequestDTO.Save saveDTO, Errors errors){
+
+        System.out.println("진입");
+        if (errors.hasErrors()) {
+            // 오류 처리 로직 작성
+            List<String> errorMessages = new ArrayList<>();
+
+            for (ObjectError error : errors.getAllErrors()) {
+                System.out.println("오류 메시지: " + error.getDefaultMessage());
+                // 오류 처리 로직 추가...
+                String errorMessage = error.getDefaultMessage();
+                errorMessages.add(errorMessage);
+            }
+            // 적절한 오류 응답 반환
+            return ResponseEntity.badRequest().body(errorMessages); // 예시로 "오류 발생"이라는 메시지를 반환하였습니다.
+        }
+
+
+        softwareService.게시글저장하기(id,saveDTO);
+
+        ResponseDTO<?>responseDTO = new ResponseDTO<>();
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+
+    @PostMapping("/manager/software/update/{id}")
+    public ResponseEntity<?> update(@PathVariable("id")Long id, @RequestBody @Valid SoftwareRequestDTO.Update updateDTO, Errors errors){
+
+        System.out.println("진입");
+        if (errors.hasErrors()) {
+            // 오류 처리 로직 작성
+            List<String> errorMessages = new ArrayList<>();
+
+            for (ObjectError error : errors.getAllErrors()) {
+                System.out.println("오류 메시지: " + error.getDefaultMessage());
+                // 오류 처리 로직 추가...
+                String errorMessage = error.getDefaultMessage();
+                errorMessages.add(errorMessage);
+            }
+            // 적절한 오류 응답 반환
+            return ResponseEntity.badRequest().body(errorMessages); // 예시로 "오류 발생"이라는 메시지를 반환하였습니다.
+        }
+
+        // 요청 유저와 글 작성자가 일치하는지 확인
+        Software softwarePS = softwareService.상품찾기(updateDTO.getSoftwareId());
+
+        if(!softwarePS.getUserId().equals(id)){
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Software softwareUd = updateDTO.toEntity(softwarePS);
+
+        softwareService.게시글수정하기(softwareUd);
+
+        ResponseDTO<?>responseDTO = new ResponseDTO<>();
+        return ResponseEntity.ok().body(responseDTO);
+    }
+
+
+    @PostMapping("/auth/software/delete/{id}/{userId}")
+    public ResponseEntity<?> delete(@PathVariable("id") Long id,@PathVariable("userId")Long userId,@AuthenticationPrincipal MyUserDetails userDetails){
+        System.out.println(userId);
+        System.out.println(userDetails.getUser().getId());
+
+        if (userDetails.getUser().getId() == userId) {
+            try {
+                System.out.println("삭제 전!");
+                softwareService.글삭제하기(id);
+                System.out.println("삭제완료!!");
+                return ResponseEntity.ok().build();
+            }catch (Exception e){
+                System.out.println(e.getMessage());
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+        } else {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    }
+
+
+
+
+
+
+    @GetMapping("/manager/softwareProducts/{id}")
+    public ResponseEntity<?> saleProduct(@PathVariable("id") Long id
+            ,@AuthenticationPrincipal MyUserDetails userDetails){
+        if (userDetails.getUser().getId() == id) {
+
+            List<SoftwareResponseDTO>sellingList = softwareService.판매상품가져오기(id);
+
+            ResponseDTO<?> responseDTO = new ResponseDTO<>(sellingList);
+            return ResponseEntity.ok().body(responseDTO);
+        } else {
+            System.out.println("실패!!");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>SoftwareService.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.service;
+
+import com.macro.hjstore.core.annotation.MyLog;
+import com.macro.hjstore.core.exception.Exception404;
+import com.macro.hjstore.dto.shop.DeliveryResponseDTO;
+import com.macro.hjstore.dto.shop.SoftwareRequestDTO;
+import com.macro.hjstore.dto.shop.SoftwareResponseDTO;
+import com.macro.hjstore.model.deliveryProduct.Delivery;
+import com.macro.hjstore.model.softwareProduct.Software;
+import com.macro.hjstore.model.softwareProduct.SoftwareRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Service
+public class SoftwareService {
+
+    private final SoftwareRepository softwareRepository;
+
+    @MyLog
+    public List<SoftwareResponseDTO> 게시글목록보기(){
+        List<Software> softwareList = softwareRepository.findByAllDesc();
+        List<SoftwareResponseDTO>newList = softwareList.stream()
+                .map(software -> new SoftwareResponseDTO(software)).collect(Collectors.toList());
+        return newList;
+    }
+
+    @MyLog
+    public List<SoftwareResponseDTO> category목록보기(String category) throws Exception404{
+
+        try {
+            List<Software> softwareList = softwareRepository.findByCategory(category);
+            List<SoftwareResponseDTO> newList = softwareList.stream()
+                    .map(software -> new SoftwareResponseDTO(software)).collect(Collectors.toList());
+            return newList;
+        }catch (Exception e) {
+            throw new Exception404("게시글을 찾을 수 없습니다.");
+        }
+    }
+
+    @MyLog
+    public SoftwareResponseDTO.Detail 게시글상세보기(Long id){
+        Software softwarePS = softwareRepository.findById(id)
+                .orElseThrow(()-> new Exception404("게시글을 찾을 수 없습니다."));
+        SoftwareResponseDTO.Detail detailPS = new SoftwareResponseDTO.Detail(softwarePS);
+        return detailPS;
+    }
+
+    @MyLog
+    public void 게시글저장하기(Long userId,SoftwareRequestDTO.Save saveDTO){
+        Software savePS = Software.toEntity(userId,saveDTO);
+        softwareRepository.save(savePS);
+    }
+
+    @MyLog
+    public Software 상품찾기(Long itemId){
+        Software softwarePS = softwareRepository.findById(itemId)
+                .orElseThrow(() -> new Exception404("상품을 찾을 수 없습니다."));
+        return softwarePS;
+    }
+
+    @MyLog
+    public List<SoftwareResponseDTO> 판매상품가져오기(Long id){
+        try {
+            List<Software> sellingList = softwareRepository.findByUserId(id);
+            List<SoftwareResponseDTO> newList = sellingList.stream()
+                    .map(software -> new SoftwareResponseDTO(software)).collect(Collectors.toList());
+            return newList;
+        }catch (Exception e){
+            throw new Exception404("판매상품을 찾지 못했습니다."+e.getMessage());
+        }
+    }
+
+    @MyLog
+    @Transactional
+    public void 게시글수정하기(Software software){
+        softwareRepository.save(software);
+    }
+
+    @MyLog
+    @Transactional
+    public void 글삭제하기(Long id){
+        Software softwarePS = softwareRepository.findById(id)
+                .orElseThrow(() -> new Exception404("해당 글을 찾을 수 없습니다."));
+        softwareRepository.delete(softwarePS);
+    }
+}
+
+
+```
+
+</details>
+
+
+
+<details close>
+<summary>SoftwareRepository.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.model.softwareProduct;
+
+import com.macro.hjstore.model.deliveryProduct.Delivery;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+
+public interface SoftwareRepository extends JpaRepository<Software,Long> {
+
+    @Query("select b from Software b where b.id =:id")
+    Optional<Software> findById(@Param("id") Long id);
+
+    @Query("select b from Software b where b.category =:category order by b.id desc")
+    List<Software> findByCategory(@Param("category") String category);
+
+    @Query("select b from Software b order by b.id desc")
+    List<Software>findByAllDesc();
+
+    @Query("select b from Software b where b.userId =:userId order by b.id desc")
+    List<Software>findByUserId(@Param("userId") Long userId);
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>Software.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.model.softwareProduct;
+
+import com.macro.hjstore.dto.shop.SoftwareRequestDTO;
+import com.macro.hjstore.model.user.User;
+import lombok.*;
+
+import javax.persistence.*;
+import java.time.LocalDateTime;
+
+// 저장할 필요가 있는건 tb로 만든다.
+
+
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
+@Table(name = "software_tb")
+@Entity
+public class Software {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "sku", nullable = true, length = 30)
+    private String sku = "FAS-01";
+
+
+    @Column(name = "title",nullable = false, length = 60)
+    private String name;
+
+    private String link = "/software/";
+
+
+    @Column(name = "thumbnail", nullable = true)
+    private String thumbnail;
+
+    @Column(name = "img",nullable = true)
+    private String img;
+
+    @Column(name = "price",nullable = true)
+    private Integer price;
+
+    @Column(name = "originPrice",nullable = true)
+    private Integer originPrice;
+
+    @Column(name = "discountPrice",nullable = true)
+    private Integer discountPrice;
+
+    @Column(name = "discountPercent",nullable = true)
+    private Integer discountPercent;
+
+    @Column(name = "isNew",nullable = true)
+    private boolean isNew;
+
+    @Column(name = "isHot",nullable = true)
+    private boolean isHot;
+
+    @Column(name = "star",nullable = true)
+    private Integer star;
+
+
+    @Column(name = "isFreeShipping",nullable = true)
+    private boolean isFreeShipping;
+
+
+    @Column(name = "highlights", nullable = true)
+    private String highlights;
+
+    @Lob
+    @Column(name = "description",nullable = false)
+    private String description;
+
+    private String uploadFile;
+
+    @Column(name = "soldBy")
+    private String soldBy;
+
+    @Column(name = "category")
+    private String category;
+
+    private Long userId;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+
+    @Builder
+    public Software(Long id, String name, String thumbnail, String img, Integer price, Integer originPrice, Integer discountPrice, Integer discountPercent, boolean isNew, boolean isHot, Integer star, boolean isFreeShipping, String highlights, String description,String uploadFile ,String soldBy, String category, Long userId,LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.id = id;
+        this.name = name;
+        this.thumbnail = thumbnail;
+        this.img = img;
+        this.price = price;
+        this.originPrice = originPrice;
+        this.discountPrice = discountPrice;
+        this.discountPercent = discountPercent;
+        this.isNew = isNew;
+        this.isHot = isHot;
+        this.star = star;
+        this.isFreeShipping = isFreeShipping;
+        this.highlights = highlights;
+        this.description = description;
+        this.uploadFile = uploadFile;
+        this.soldBy = soldBy;
+        this.category = category;
+        this.userId = userId;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    public static Software toEntity(Long userId,SoftwareRequestDTO.Save savePS) {
+        Software softwarePS = Software.builder()
+                .name(savePS.getTitle())
+                .thumbnail(savePS.getImagePreview())
+                .price(savePS.getPrice())
+                .originPrice(savePS.getOriginPrice())
+                .discountPrice(savePS.getDiscountPrice())
+                .discountPercent(savePS.getDiscountPercent())
+                .isNew(savePS.isNew())
+                .isHot(savePS.isHot())
+                .star(savePS.getStar())
+                .isFreeShipping(savePS.isDeliveryFree())
+                .highlights(savePS.getHighlights())
+                .description(savePS.getDescription())
+                .soldBy(savePS.getSoldBy())
+                .category(savePS.getCategory())
+                .uploadFile(savePS.getUploadFile())
+                .userId(userId)
+                .build();
+        return softwarePS;
+    }
+
+}
+
+
+```
+
+</details>
+
 
 <details close>
 <summary>DeliveryShopContoller.java</summary>
@@ -189,6 +684,119 @@ public class DeliveryShopController {
 ```
 
 </details>
+
+
+<details close>
+<summary></summary>
+
+<br>
+
+```java
+package com.macro.hjstore.service;
+
+import com.macro.hjstore.core.annotation.MyLog;
+import com.macro.hjstore.core.exception.Exception404;
+import com.macro.hjstore.dto.shop.DeliveryRequestDTO;
+import com.macro.hjstore.dto.shop.DeliveryResponseDTO;
+import com.macro.hjstore.dto.shop.SoftwareRequestDTO;
+import com.macro.hjstore.dto.shop.SoftwareResponseDTO;
+import com.macro.hjstore.model.board.Board;
+import com.macro.hjstore.model.deliveryProduct.Delivery;
+import com.macro.hjstore.model.deliveryProduct.DeliveryRepository;
+import com.macro.hjstore.model.softwareProduct.Software;
+import com.macro.hjstore.model.softwareProduct.SoftwareRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@Service
+public class DeliveryService {
+
+    private final DeliveryRepository deliveryRepository;
+
+    @MyLog
+    public List<DeliveryResponseDTO> 게시글목록보기(){
+        List<Delivery> deliveryList = deliveryRepository.findByAllDesc();
+        List<DeliveryResponseDTO>newList = deliveryList.stream()
+                .map(delivery -> new DeliveryResponseDTO(delivery)).collect(Collectors.toList());
+        return newList;
+    }
+
+    @MyLog
+    public List<DeliveryResponseDTO> category목록보기(String category) throws Exception404{
+
+        try {
+            List<Delivery> deliveryList = deliveryRepository.findByCategory(category);
+            List<DeliveryResponseDTO> newList = deliveryList.stream()
+                    .map(delivery -> new DeliveryResponseDTO(delivery)).collect(Collectors.toList());
+            return newList;
+        }catch (Exception e) {
+            throw new Exception404("게시글을 찾을 수 없습니다.");
+        }
+    }
+
+    @MyLog
+    public DeliveryResponseDTO.Detail 게시글상세보기(Long id){
+        Delivery deliveryPS = deliveryRepository.findById(id)
+                .orElseThrow(()-> new Exception404("게시글을 찾을 수 없습니다."));
+        DeliveryResponseDTO.Detail detailPS = new DeliveryResponseDTO.Detail(deliveryPS);
+        return detailPS;
+    }
+
+    @MyLog
+    public void 게시글저장하기(Long id,DeliveryRequestDTO.Save saveDTO){
+        Delivery deliveryPS = Delivery.toEntity(id,saveDTO);
+        deliveryRepository.save(deliveryPS);
+    }
+
+    @MyLog
+    @Transactional
+    public void 게시글수정하기(Long userId, Delivery deliveryPS, DeliveryRequestDTO.Update updateDTO){
+        Delivery deliveryUpdated = deliveryPS.update(userId,updateDTO);
+        System.out.println(deliveryUpdated.getName());
+        deliveryRepository.save(deliveryUpdated);
+    }
+
+    @MyLog
+    public Delivery 상품찾기(Long itemId){
+        Delivery deliveryPS = deliveryRepository.findById(itemId)
+                .orElseThrow(() -> new Exception404("상품을 찾을 수 없습니다."));
+        return deliveryPS;
+    }
+
+    @MyLog
+    public List<DeliveryResponseDTO> 판매상품가져오기(Long id){
+        try {
+            List<Delivery> sellingList = deliveryRepository.findByUserId(id);
+            List<DeliveryResponseDTO> newList = sellingList.stream()
+                    .map(delivery -> new DeliveryResponseDTO(delivery)).collect(Collectors.toList());
+            return newList;
+        }catch (Exception e){
+            throw new Exception404("판매상품을 찾지 못했습니다."+e.getMessage());
+        }
+    }
+
+
+    @MyLog
+    @Transactional
+    public void 글삭제하기(Long id){
+        Delivery deliveryPS = deliveryRepository.findById(id)
+                .orElseThrow(() -> new Exception404("해당 글을 찾을 수 없습니다."));
+        deliveryRepository.delete(deliveryPS);
+    }
+}
+
+
+```
+
+</details>
+
+
 
 
 <details close>
