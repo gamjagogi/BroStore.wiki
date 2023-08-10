@@ -588,7 +588,9 @@ public class UserRequest {
 
 <details open>
 <summary>UserResponse.java</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.dto.user;
 
@@ -653,7 +655,9 @@ public class UserResponse {
 
 <details open>
 <summary>KakaoToken.java</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.dto.user;
 
@@ -710,7 +714,9 @@ public class OAuthProfile {
 
 <details open>
 <summary>ResponseDTO</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.dto;
 
@@ -751,7 +757,9 @@ public class ResponseDTO<T> {
 
 <details open>
 <summary>User.java</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.model.user;
 
@@ -897,7 +905,9 @@ public class User {
 
 <details open>
 <summary>UserRepository.java</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.model.user;
 
