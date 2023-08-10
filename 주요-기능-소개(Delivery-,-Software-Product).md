@@ -502,6 +502,11 @@ public class Software {
 </details>
 
 
+
+***
+
+
+
 <details close>
 <summary>DeliveryShopContoller.java</summary>
 
@@ -1007,6 +1012,11 @@ public class DeliveryJPQLRepository {
 ```
 
 </details>
+
+
+
+***
+
 
 
 <details close>
