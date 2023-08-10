@@ -485,7 +485,9 @@ public class UserService {
 
 <details open>
 <summary>UserRequest.java</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.dto.user;
 
@@ -582,6 +584,7 @@ public class UserRequest {
 
 ```
 </details>
+
 
 <details open>
 <summary>UserResponse.java</summary>
