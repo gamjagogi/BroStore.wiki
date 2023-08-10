@@ -15,7 +15,7 @@
 
 ### 💻 code
 
-<details open>
+<details close>
 <summary>UserController.java</summary>
 
 <br>
