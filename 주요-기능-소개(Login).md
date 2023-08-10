@@ -682,7 +682,9 @@ public class KakaoToken {
 
 <details open>
 <summary>OAuthProfile.java</summary>
+
 <br>
+
 ```java
 package com.macro.hjstore.dto.user;
 
