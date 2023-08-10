@@ -1313,9 +1313,7 @@ export default KakaoLogin;
 
 <br>
 
-<p>
-![](https://image-gamja.s3.ap-northeast-2.amazonaws.com/2023-08-10+20+49+24.png)
-</p>
+![2023-08-10 20 49 24](https://github.com/gamjagogi/hjStore/assets/110292164/0428ebc4-0200-400d-b4f1-30669b2876f8)
 
 </details>
 
