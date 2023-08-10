@@ -270,8 +270,8 @@ public class UserController {
 <br>
 
 ```java
-package com.macro.hjstore.service;
 
+package com.macro.hjstore.service;
 
 import com.macro.hjstore.core.annotation.MyLog;
 import com.macro.hjstore.core.auth.jwt.MyJwtProvider;
@@ -479,6 +479,7 @@ public class UserService {
     }
 
 }
+
 ```
 </details>
 
