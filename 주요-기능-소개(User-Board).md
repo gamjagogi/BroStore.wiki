@@ -2430,6 +2430,12 @@ export default function Detail() {
 
 <br>
 
+![2023-08-11 16 30 47](https://github.com/gamjagogi/hjStore/assets/110292164/eb6547f1-7970-420d-946e-8bfbb53f21d9)
 
+![2023-08-11 16 30 58](https://github.com/gamjagogi/hjStore/assets/110292164/afad583e-0938-48ea-9e79-3ab06c0d198e)
+
+![2023-08-11 16 31 07](https://github.com/gamjagogi/hjStore/assets/110292164/84d59dd1-c8c2-43c7-b4b0-6140eb05f371)
+
+![2023-08-11 16 31 21](https://github.com/gamjagogi/hjStore/assets/110292164/319a2ef7-9f67-42f8-b5d6-c74699059323)
 
 </details>
