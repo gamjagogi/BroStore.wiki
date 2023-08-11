@@ -5,6 +5,7 @@
 - 카테고리 All, 판매자 신청
 - 페이징, 최신 글이 제일 앞으로 오게 정렬
 - 상세 페이지, 댓글 기능 구현 ( 댓글 페이징, 최신 댓글이 제일 앞으로 오게 정렬, 댓글 수정, 삭제)
+- 검색 기능 지원, DB에 저장된 게시글 객체의 제목에서, 검색 keyword가 포함된 글을 꺼내서 출력
 
 ### 💻 code
 
@@ -2382,5 +2383,8 @@ export default QuestionBoardCategoryConfig;
 
 ![2023-08-11 17 26 53](https://github.com/gamjagogi/hjStore/assets/110292164/b7fe2664-62eb-4bbe-a3d3-bd4df1b199a7)
 
+![2023-08-11 17 38 38](https://github.com/gamjagogi/hjStore/assets/110292164/297bef1a-3580-4adb-93fa-57a1cba8885e)
+
+![2023-08-11 17 38 49](https://github.com/gamjagogi/hjStore/assets/110292164/9bdfb787-3d37-48de-ad47-5ee955035462)
 
 </details>
