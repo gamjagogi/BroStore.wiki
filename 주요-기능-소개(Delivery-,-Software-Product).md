@@ -8,6 +8,8 @@
 - 카테고리 항목(All, Web Crawlung, Macro, Monitoring)별 글 정렬(default All)
 - 글 작성은 판매자 권한(ROLE_MANAGER) User만 사용 가능. 그 외에는, 클라이언트 단과, 서버 단에서 사용못하게 시큐리티 및 권한 확인 로직 사용.
 - 해당 카테고리는 로그인 후 접근 가능하게, 시큐리티 및 권한 설정됨.
+- 검색창에 입력한 keyword가 포함된 게시글 제목, 내용에 해당하는 게시글을 DB에 꺼내온다.
+
 
 ### 💻 code
 
@@ -218,6 +220,7 @@ import com.macro.hjstore.dto.shop.SoftwareRequestDTO;
 import com.macro.hjstore.dto.shop.SoftwareResponseDTO;
 import com.macro.hjstore.model.deliveryProduct.Delivery;
 import com.macro.hjstore.model.softwareProduct.Software;
+import com.macro.hjstore.model.softwareProduct.SoftwareJPQLRepository;
 import com.macro.hjstore.model.softwareProduct.SoftwareRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -232,6 +235,8 @@ import java.util.stream.Collectors;
 public class SoftwareService {
 
     private final SoftwareRepository softwareRepository;
+
+    private final SoftwareJPQLRepository softwareJPQLRepository;
 
     @MyLog
     public List<SoftwareResponseDTO> 게시글목록보기(){
@@ -300,7 +305,17 @@ public class SoftwareService {
                 .orElseThrow(() -> new Exception404("해당 글을 찾을 수 없습니다."));
         softwareRepository.delete(softwarePS);
     }
+
+    @MyLog
+    @Transactional
+    public List<SoftwareResponseDTO> 검색(String keyword) throws Exception{
+        List<Software>softwareList = softwareJPQLRepository.findAllByKeyword(keyword);
+        List<SoftwareResponseDTO>newList = softwareList.stream()
+                .map(software -> new SoftwareResponseDTO(software)).collect(Collectors.toList());
+        return newList;
+    }
 }
+
 
 
 ```
@@ -1032,6 +1047,7 @@ import { faTh, faBars, faPencilSquare } from "@fortawesome/free-solid-svg-icons"
 import axios from "../Request/RequestConfig";
 import {Link, useNavigate} from "react-router-dom";
 import CategoryConfig from "./category/CategoryConfig";
+import {Button} from "react-bootstrap";
 
 const Paging = lazy(() => import("../../components/Paging"));
 const FilterCategory = lazy(() => import("../../components/filter/SoftwareCategory"));
@@ -1052,6 +1068,7 @@ const ProductListView = () => {
     const [category, setCategory] = useState('');
     const navigate = useNavigate();
     const userId = sessionStorage.getItem('userData2');
+    const [keyword, setKeyword] = useState('');
 
     useEffect(() => {
         if(userId==null){
@@ -1102,7 +1119,7 @@ const ProductListView = () => {
     const onPageChanged = (page) => {
         CategoryConfig(category)
             .then((products) => {
-                console.log("onPageChanged 진입");
+
                 console.log(products);
                 const { currentPage, totalPages, pageLimit } = page;
                 console.log(currentPage, totalPages, pageLimit);
@@ -1129,6 +1146,41 @@ const ProductListView = () => {
         setCategory(props);
     }
 
+
+
+    const onSearching = (props) => {
+        const value = props.target.value;
+        console.log(value);
+        setKeyword(value);
+    }
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        const accessToken = localStorage.getItem('accessToken');
+        const refreshToken = localStorage.getItem('refreshToken');
+        try {
+            const response = await axios.get(`/auth/software/search?keyword=${keyword}`, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${accessToken}`,
+                    'RefreshToken': `Bearer ${refreshToken}`,
+                },
+            });
+
+            if (response.status == 200) {
+                const data = await response.data.data;
+                console.log(data);
+                setCurrentProducts(data); // 검색 결과를 현재 페이지 데이터로 설정
+                setTotalItems(data.length); // 총 아이템 개수 설정 (페이징 처리를 위해)
+
+            } else {
+                console.error('게시글을 가져오지 못했습니다.');
+            }
+        } catch (error) {
+            console.error('에러발생..', error);
+        }
+    };
+
     return (
         <React.Fragment>
             <div
@@ -1146,11 +1198,16 @@ const ProductListView = () => {
             <div className="container-fluid mb-3">
                 <div className="row">
                     <div className="col-md-3">
+                        <div style={{display: 'flex', marginBottom: '20px'}}>
+                            <input className='col-7' type="text" placeholder="Search" name="search" onChange={onSearching}/>
+                            <Button className='col-5' onClick={handleSubmit} style={{marginLeft: '0.5em'}}>Search</Button>
+                        </div>
                         <FilterCategory
                             onChangeCategory={onChangeCategory}
                         />
                         <CardServices />
                     </div>
+
                     <div className="col-md-9">
                         <div className="row">
                             <div className="col-7">
@@ -1226,6 +1283,7 @@ const ProductListView = () => {
 };
 
 export default ProductListView;
+
 
 
 ```
