@@ -1632,6 +1632,8 @@ export default OrderSheetData;
 
 <br>
 
+![2023-08-11 15 44 09](https://github.com/gamjagogi/hjStore/assets/110292164/fe22cab9-5bf5-4da4-a841-30d9bea56180)
 
+![2023-08-11 16 00 38](https://github.com/gamjagogi/hjStore/assets/110292164/ea1c67c3-15ff-49db-a770-e954e06bc72e)
 
 </details>
