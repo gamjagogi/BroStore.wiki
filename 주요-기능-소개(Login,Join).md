@@ -24,6 +24,543 @@
 ### 💻 code
 
 <details close>
+<summary>MySecurityConfig.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.core.config;
+
+import com.macro.hjstore.core.auth.jwt.MyJwtAuthenticationFilter;
+import com.macro.hjstore.core.auth.session.CustomAuthenticationProvider;
+import com.macro.hjstore.core.auth.session.MyUserDetailsService;
+import com.macro.hjstore.core.exception.Exception401;
+import com.macro.hjstore.core.exception.Exception403;
+import com.macro.hjstore.core.util.MyFilterResponseUtil;
+import com.macro.hjstore.model.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import javax.servlet.http.HttpSession;
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+@Configuration
+@RequiredArgsConstructor
+public class MySecurityConfig {
+
+    private final MyUserDetailsService userDetailsService;
+
+
+    @Bean
+    public AuthenticationManager authenticationManager() {
+        return new ProviderManager(authenticationProviders());
+    }
+
+    @Bean
+    public AuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
+        authenticationProvider.setUserDetailsService(userDetailsService);
+        authenticationProvider.setPasswordEncoder(passwordEncoder());
+        return authenticationProvider;
+    }
+
+    private List<AuthenticationProvider> authenticationProviders() {
+        List<AuthenticationProvider> providers = new ArrayList<>();
+        providers.add(authenticationProvider());
+        providers.add(new CustomAuthenticationProvider());
+        // Add more authentication providers if needed
+        return providers;
+    }
+
+    @Bean
+    BCryptPasswordEncoder passwordEncoder(){
+        return new BCryptPasswordEncoder();
+    }
+
+
+
+    // JWT필터 등록이 필요함
+    public class CustomSecurityFilterManager extends AbstractHttpConfigurer<CustomSecurityFilterManager, HttpSecurity>{
+
+        @Override
+        public void configure(HttpSecurity builder) throws Exception {
+
+            AuthenticationManager authenticationManager = builder.getSharedObject(AuthenticationManager.class);
+            builder.addFilter(new MyJwtAuthenticationFilter(authenticationManager));
+            super.configure(builder);
+        }
+    }
+
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http) throws Exception{
+
+        http.csrf().disable();
+
+        http.headers().frameOptions().disable();
+
+        http.cors().configurationSource(corsConfigurationSource());
+
+        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
+
+        http.formLogin().disable();
+
+        http.httpBasic().disable();
+
+        http.apply(new CustomSecurityFilterManager());
+
+        http.exceptionHandling().authenticationEntryPoint((request,response,authException) ->
+        {
+            log.warn("인증되지않은 사용자가 접근하려 합니다 : "+authException.getMessage());
+            MyFilterResponseUtil.unAuthorized(response,new Exception401("인증되지 않았습니다."));
+        });
+
+        http.exceptionHandling().accessDeniedHandler((request, response, accessDeniedException) ->
+        {
+           log.warn("권한이 없는 사용자가 접근하려고 합니다 : "+accessDeniedException.getMessage());
+           MyFilterResponseUtil.forbidden(response, new Exception403("권한이 없습니다."));
+        });
+
+        http.authorizeRequests(
+                authorize -> authorize.antMatchers("/auth/**").authenticated()
+                        .antMatchers("/manager/**")
+                        .access("hasRole('ADMIN') or hasRole('MANAGER')")
+                        .antMatchers("/admin/**").hasRole("ADMIN")
+                        .anyRequest().permitAll()
+        );
+
+
+
+        // 여기서부터 로그아웃 API 내용~!
+        http.logout()
+                .logoutUrl("/auth/logout/{id}")   // 로그아웃 처리 URL (= form action url)
+                //.logoutSuccessUrl("/login") // 로그아웃 성공 후 targetUrl,
+                // logoutSuccessHandler 가 있다면 효과 없으므로 주석처리.
+                .addLogoutHandler((request, response, authentication) -> {
+                    // 사실 굳이 내가 세션 무효화하지 않아도 됨.
+                    // LogoutFilter가 내부적으로 해줌.
+                    HttpSession session = request.getSession();
+                    if (session != null) {
+                        session.invalidate();
+                    }
+                })  // 로그아웃 핸들러 추가
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    System.out.println("로그아웃 처리완료");
+                    response.setStatus(200);
+                }) // 로그아웃 성공 핸들러
+                .deleteCookies("remember-me"); // 로그아웃 후 삭제할 쿠키 지정
+        return http.build();
+    }
+
+    public CorsConfigurationSource corsConfigurationSource(){
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.addAllowedHeader("*");
+        configuration.addAllowedMethod("*");
+        configuration.addAllowedOriginPattern("*");
+        configuration.setAllowCredentials(true); //클라이언트에서 쿠키요청 허용
+        configuration.addExposedHeader("Authentication");
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>MyJwtAuthenticationFilter.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.core.auth.jwt;
+
+import com.auth0.jwt.exceptions.SignatureVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.macro.hjstore.core.auth.session.MyUserDetails;
+import com.macro.hjstore.model.user.User;
+import com.macro.hjstore.model.user.UserRole;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+@Slf4j
+public class MyJwtAuthenticationFilter extends BasicAuthenticationFilter {
+
+    public MyJwtAuthenticationFilter(AuthenticationManager authenticationManager){
+        super(authenticationManager);
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    throws IOException, ServletException {
+        String prefixJwt = request.getHeader(MyJwtProvider.ACCESS_HEADER);
+
+        if(prefixJwt == null){
+            chain.doFilter(request,response);
+            return;
+        }
+
+        String jwt = prefixJwt.replace(MyJwtProvider.TOKEN_PREFIX,"");
+        try {
+
+            DecodedJWT decodedJWT = MyJwtProvider.verify(jwt);
+            Long id = decodedJWT.getClaim("id").asLong();
+            String role = decodedJWT.getClaim("role").asString();
+            UserRole userRole = UserRole.valueOf(role.toUpperCase());
+            // 시큐리티에서 UserService사용해서 패스워드 아이디 체크 안하고, 전부 컨트롤러에서 체크할거다.
+
+            User user = User.builder().id(id).role(userRole).build(); // db에서 실제 아이디를 찾지않고 강제로 Authentication객체만들어서 토큰만 검증
+            MyUserDetails userDetails = new MyUserDetails(user);
+            Authentication authentication = new UsernamePasswordAuthenticationToken(
+                    userDetails, userDetails.getPassword(),userDetails.getAuthorities()
+            );
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        }catch (SignatureVerificationException sve) {
+            log.error("토큰 검증 실패");
+        }catch(TokenExpiredException tee){
+            log.error("토큰 만료");
+
+
+            // 리프레시 토큰 확인 및 액세스 토큰 발급
+            String refreshJwt = request.getHeader(MyJwtProvider.REFRESH_HEADER);
+            if (refreshJwt != null) {
+                String refresh = refreshJwt.replace(MyJwtProvider.REFRESH_HEADER, "");
+                User userPS= MyJwtProvider.refreshVerify(refresh);
+
+                // 액세스 토큰 발급
+                String newAccessToken = MyJwtProvider.create(userPS);
+                response.setHeader(MyJwtProvider.ACCESS_HEADER, newAccessToken);
+                System.out.println("액세스 토큰 재발급 완료.");
+
+                // doFilterInternal() 다시 실행
+                doFilterInternal(request, response, chain);
+            } else {
+                log.error("리프레시 토큰 없음");
+            }
+        }finally {
+            chain.doFilter(request, response);
+        }
+    }
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>MyJwtProvider.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.core.auth.jwt;
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.SignatureVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.macro.hjstore.core.exception.Exception401;
+import com.macro.hjstore.core.exception.Exception404;
+import com.macro.hjstore.model.token.RefreshTokenEntity;
+import com.macro.hjstore.model.token.TokenJPQLRepository;
+import com.macro.hjstore.model.token.TokenRepository;
+import com.macro.hjstore.model.token.TokenStatus;
+import com.macro.hjstore.model.user.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import org.springframework.stereotype.Component;
+
+import java.util.Date;
+import java.util.UUID;
+
+@Component
+public class MyJwtProvider {
+
+    private static final String SUBJECT = "macroStore";
+    private static final int EXP = 1000 * 60 * 60 * 24; //24시간
+    public static final String TOKEN_PREFIX = "Bearer ";
+    public static final String ACCESS_HEADER = "Authorization";
+    private static final String ACCESS_SECRET = "gamja";
+
+    protected static final int EXP_REFRESH = 1000 * 60 * 60* 24 * 7; // 7일
+    public static final String REFRESH_HEADER = "RefreshToken";
+    public static final String REFRESH_SECRET = "gamjagogi";
+
+    @Autowired
+    private static TokenJPQLRepository tokenJPQLRepository;
+
+    public static String create(User user){
+        String jwt = JWT.create()
+                .withSubject(SUBJECT)
+                .withExpiresAt(new Date(System.currentTimeMillis() + EXP))
+                .withClaim("id", user.getId())
+                .withClaim("role", user.getRole().name()) // enum -> String
+                .sign(Algorithm.HMAC512(ACCESS_SECRET));
+        return TOKEN_PREFIX + jwt;
+    }
+
+    public static DecodedJWT verify(String jwt) throws SignatureVerificationException,TokenExpiredException {
+        DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512(ACCESS_SECRET))
+                .build().verify(jwt);
+        return decodedJWT;
+    }
+
+    public static User refreshVerify(String refreshToken)throws SignatureVerificationException, TokenExpiredException {
+        DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512(ACCESS_SECRET))
+                .build().verify(refreshToken);
+        String uuid = decodedJWT.getClaim("uuid").asString();
+        User userPS = tokenJPQLRepository.findByUuid(uuid)
+                .orElseThrow(()-> new Exception404("토큰을 찾을 수가 없습니다."));
+        return userPS;
+    }
+
+
+    public static Pair<String, RefreshTokenEntity>createRefresh(User user) {
+        // 1. uuid를 만든다.
+        // 2. RefreshTokenEntity를 사용해서,( user, uuid, TokenStatus.VALID  )
+        // 3. return Pair(jwt, refreshToken)
+        String uuid = UUID.randomUUID().toString();
+
+        RefreshTokenEntity refreshToken = new RefreshTokenEntity(user, uuid, TokenStatus.VALID);
+        String jwt = JWT.create()
+                .withSubject(SUBJECT)
+                .withExpiresAt(new Date(System.currentTimeMillis() + EXP_REFRESH))
+                .withClaim("uuid", uuid)
+                .sign(Algorithm.HMAC512(REFRESH_SECRET));
+        return Pair.of(TOKEN_PREFIX + jwt, refreshToken); // new 안하고, Pair.of() 왜일까?
+    }
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>MyUserDetails.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.core.auth.session;
+
+import com.macro.hjstore.model.user.User;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.ArrayList;
+import java.util.Collection;
+
+@Getter
+@Setter
+public class MyUserDetails implements UserDetails {
+
+    private User user;
+
+    public MyUserDetails(User user){
+        this.user = user;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities(){
+        Collection<GrantedAuthority> collector = new ArrayList<>();
+        collector.add(() -> user.getRole().toString());
+        return collector;
+    }
+
+    @Override
+    public String getPassword(){
+        return user.getPassword();
+    }
+
+    @Override
+    public String getUsername(){
+        return user.getUsername();
+    }
+
+    @Override
+    public boolean isAccountNonExpired(){
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked(){
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired(){
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled(){
+        return true;
+    }
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>MyUserDetailsService.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.core.auth.session;
+
+import com.macro.hjstore.model.user.User;
+import com.macro.hjstore.model.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.DependsOn;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+// 여기에서 db에 접근해서, 유저 패스워드 검사도 가능하지만, 여기서는 email만 확인하는 로직은 혹시모르니 만들어둔다.
+
+@Service
+public class MyUserDetailsService implements UserDetailsService {
+
+
+    private UserRepository userRepository;
+
+    public MyUserDetailsService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+
+    // username이 아니라, user email을 찾는 로직이다.
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        System.out.println(email);
+
+        User userPS = userRepository.findByEmail(email).orElseThrow(
+                () -> new InternalAuthenticationServiceException("인증 실패")); // 나중에 테스트할 때 설명해드림.
+
+
+        return new MyUserDetails(userPS);
+    }
+}
+
+
+```
+
+</details>
+
+
+<details close>
+<summary>CustomAuthenticationProvider.java</summary>
+
+<br>
+
+```java
+package com.macro.hjstore.core.auth.session;
+
+import com.macro.hjstore.model.user.UserRepository;
+import com.sun.jna.platform.win32.COM.util.annotation.ComInterface;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
+
+@Slf4j
+@NoArgsConstructor
+@Component
+public class CustomAuthenticationProvider implements AuthenticationProvider {
+
+    @Autowired
+    private MyUserDetailsService userDetailsService;
+
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
+
+
+    @Override
+    public Authentication authenticate(Authentication authentication) throws AuthenticationException {
+        String username = authentication.getName();
+        String password = authentication.getCredentials().toString();
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+
+
+        if (passwordEncoder.matches(password, userDetails.getPassword())) {
+            return new UsernamePasswordAuthenticationToken(userDetails, password, userDetails.getAuthorities());
+        } else {
+            throw new BadCredentialsException("Invalid username or password");
+        }
+    }
+
+    @Override
+    public boolean supports(Class<?> authenticationType) {
+        return authenticationType.equals(UsernamePasswordAuthenticationToken.class);
+    }
+}
+
+
+```
+
+</details>
+
+
+
+<details close>
 <summary>UserController.java</summary>
 
 <br>
