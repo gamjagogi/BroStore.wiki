@@ -4,6 +4,7 @@
 - 로그인 유저 글 작성(CRUD, Board객체 생성)
 - 페이징, 최신 글이 가장 앞에 오게 정렬 (..order by board.id desc)
 - 상세 페이지 수정, 삭제, 댓글 기능 구현 (Board객체 User, Comment 객체 Lazy전략 사용, 댓글 페이징, 최신 댓글 앞에 오게 정렬)
+- 검색 기능 지원, DB에 저장된 게시글 객체의 제목에서, 검색 keyword가 포함된 글을 꺼내서 출력  
 
 ### 💻 code
 
@@ -2437,5 +2438,7 @@ export default function Detail() {
 ![2023-08-11 16 31 07](https://github.com/gamjagogi/hjStore/assets/110292164/84d59dd1-c8c2-43c7-b4b0-6140eb05f371)
 
 ![2023-08-11 16 31 21](https://github.com/gamjagogi/hjStore/assets/110292164/319a2ef7-9f67-42f8-b5d6-c74699059323)
+
+![2023-08-11 17 36 10](https://github.com/gamjagogi/hjStore/assets/110292164/4dae8aa8-2c4a-4ee8-832f-4622b9848a2a)
 
 </details>
