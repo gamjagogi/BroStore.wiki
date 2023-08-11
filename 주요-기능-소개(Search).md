@@ -394,7 +394,7 @@ export default SearchProduct;
 
 <br>
 
-![2023-08-11 18 00 05](https://github.com/gamjagogi/hjStore/assets/110292164/7a806d06-f854-4361-a509-968eb03fb509)
+![2023-08-11 18 17 43](https://github.com/gamjagogi/hjStore/assets/110292164/16d69687-a6da-4e41-b14f-08a84dd2ac81)
 
 
 </details>
