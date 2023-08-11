@@ -2378,6 +2378,6 @@ export default QuestionBoardCategoryConfig;
 
 <br>
 
-
+![2023-08-11 17 25 11](https://github.com/gamjagogi/hjStore/assets/110292164/6eb69116-eb90-412c-8218-cd322b47eb85)
 
 </details>
