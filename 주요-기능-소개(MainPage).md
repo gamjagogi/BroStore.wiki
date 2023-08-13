@@ -466,6 +466,6 @@ export default Home;
 
 <br>
 
-
+![2023-08-13 17 40 10](https://github.com/gamjagogi/hjStore/assets/110292164/932aedeb-65a9-4d63-a988-2d5bc2aee789)
 
 </details>
