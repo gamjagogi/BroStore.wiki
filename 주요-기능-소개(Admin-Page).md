@@ -1225,8 +1225,6 @@ export default React.memo(AdminCardProductList);
 ![2023-08-13 17 38 02](https://github.com/gamjagogi/hjStore/assets/110292164/cff9c50f-1d2d-49a5-bce7-1f4395f5f7ce)
 
 
-![2023-08-13 17 38 09](https://github.com/gamjagogi/hjStore/assets/110292164/8519e766-354f-4957-9364-9647c89f4ace)
-
 ![2023-08-13 17 40 10](https://github.com/gamjagogi/hjStore/assets/110292164/9de2a366-6fc3-44a8-8ea6-e1d4f48ddfb6)
 
 </details>
