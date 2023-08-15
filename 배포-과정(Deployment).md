@@ -11,7 +11,7 @@
 ***
 ### 📷배포 과정
 
-<details open>
+<details close>
 <summary>서버 배포</summary>
 
 
@@ -41,14 +41,14 @@
 
 
 <details close>
-<summary></summary>
+<summary>프론트 서버 배포</summary>
 
 <br>
+- netflify를 통해, github 레파지토리를 연결하여, 리액트 서버를 배포 (도메인 변경을 하지않았습니다)
+<br>
 
-```java
+![fornt](https://github.com/gamjagogi/BroStore/assets/110292164/1d03e343-9d1a-4563-9413-28ea844e508a)
 
-
-```
 
 </details>
 
