@@ -18,7 +18,7 @@
 ***
 
 
-- ** 도커를 통해, 전체 개발 환경을 컨테이너에 담아두고, ec2 우분투 서버에서, 도커를 통해를 통해 배포. **
+- 도커를 통해, 전체 개발 환경을 컨테이너에 담아두고, ec2 우분투 서버에서, 도커를 통해를 통해 배포.
 
 
 ![docker](https://github.com/gamjagogi/BroStore/assets/110292164/f4e57a33-e000-4496-ab4b-45ebb0c12210)
@@ -29,7 +29,7 @@
 ***
 
 
-- ** 가비아를 통해 도메인 구매 후, Route 53을 통해, ec2서버를 https로 연결 **
+- 가비아를 통해 도메인 구매 후, Route 53을 통해, ec2서버를 https로 연결 
 
 ![gabia](https://github.com/gamjagogi/BroStore/assets/110292164/757467aa-2b00-4b61-b19f-4c18dff0614a)
 
