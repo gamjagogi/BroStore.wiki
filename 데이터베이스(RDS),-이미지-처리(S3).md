@@ -20,3 +20,20 @@
 ![workbench](https://github.com/gamjagogi/BroStore/assets/110292164/cb59e7a9-8f07-4b8d-9e14-8e00681c1d04)
 
 </details>
+
+
+### ✔️ 이미지 처리
+- S3를 통해, 게시판 작성 시, 등록한 이미지를 s3에 버킷에 추가, 해당 이미지 소스를 db에 저장 후, 사용
+
+
+***
+### 📷View
+
+<details close>
+<summary>Image</summary>
+
+<br>
+
+![s3](https://github.com/gamjagogi/BroStore/assets/110292164/5ea0cf12-f218-4a63-a1db-9b1573af5c37)
+
+</details>
