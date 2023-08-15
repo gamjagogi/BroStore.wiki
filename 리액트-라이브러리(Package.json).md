@@ -4,7 +4,7 @@
 
 ### 💻 code
 
-<details close>
+<details open>
 <summary>Package.json</summary>
 
 <br>
